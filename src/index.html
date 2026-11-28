@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Player</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230a0a0a'/%3E%3Cpath d='M9 7l8 5-8 5z' fill='none' stroke='%23f5f5f5' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <main id="stage" class="stage">
+    <video id="video" playsinline></video>
+    <div id="embed" class="embed" hidden></div>
+    <div id="overlay" class="overlay"></div>
+    <div id="controls" class="controls"></div>
+    <aside id="drawer" class="drawer" aria-label="Channels"></aside>
+    <div id="panels"></div>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
