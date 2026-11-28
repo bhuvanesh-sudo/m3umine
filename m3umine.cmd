@@ -1,18 +1,18 @@
 @echo off
-rem Stream Player launcher: double-click to start the player and open it in Chrome.
+rem m3umine launcher: double-click to start the player and open it in Chrome.
 rem Closing the player window stops everything.
-title Stream Player
+title m3umine
 cd /d "%~dp0"
 
 rem Run minimized so only the player window is in the way.
 if /i not "%~1"=="run" (
-  start "Stream Player" /min cmd /c ""%~f0" run"
+  start "m3umine" /min cmd /c ""%~f0" run"
   exit /b
 )
 
 where node >nul 2>nul
 if errorlevel 1 (
-  echo Node.js is needed. Install it from https://nodejs.org and run Stream Player again.
+  echo Node.js is needed. Install it from https://nodejs.org and run m3umine again.
   pause
   exit /b 1
 )

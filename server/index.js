@@ -150,7 +150,7 @@ export async function start({ port = PORT, dataDir = './data', distDir = './dist
   const ip = lanAddress();
   const lanUrl = ip ? `http://${ip}:${actualPort}` : null;
   const pin = app.store.get().pin;
-  log(`\n  Stream player is running\n\n  This computer:  ${url}\n  Other devices:  ${lanUrl ?? '(no network found)'}\n  PIN for other devices: ${pin}\n`);
+  log(`\n  m3umine is running\n\n  This computer:  ${url}\n  Other devices:  ${lanUrl ?? '(no network found)'}\n  PIN for other devices: ${pin}\n`);
   if (exitWhenClosed) log('  Closing the player window stops the player.\n');
   if (open) opener(url);
   return { ...app, url, lanUrl, pin };
