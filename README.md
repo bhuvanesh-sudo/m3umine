@@ -5,8 +5,10 @@ A personal live-stream player for your own M3U playlists. It has a quiet monochr
 ## Run it (Windows, the easy way)
 
 1. Install Node.js 20 or newer from https://nodejs.org (one time).
-2. Double-click **Create shortcuts.cmd** (one time). **m3umine** appears on your desktop and in the Start menu. To pin it, find it in Start, right-click it, and choose **Pin to Start** or **Pin to taskbar**.
+2. Double-click **Create shortcuts.cmd** (one time). **m3umine** appears on your desktop and in the Start menu. To pin it, find it in Start, right-click it, and choose **Pin to Start** or **Pin to taskbar**. If you made shortcuts before the icon changed, run it again to pick up the new **M³u** icon.
 3. Open **m3umine**. The first run installs what it needs (about a minute). The player then opens in its own Chrome window.
+
+The launcher rebuilds the player each time it starts, so changes to the code show up on the next launch.
 
 Close the player window and everything stops about 10 seconds later. Reloading the page doesn't stop it. Opening m3umine again while it's already running just opens another window.
 
@@ -73,8 +75,29 @@ If a provider only accepts its own app, open **Settings → your playlist → Ad
 
 ```bash
 npm test          # all tests
+npm run build     # build the player into dist/
 npm run serve     # helper on :8787 (API + built player)
+npm run app       # build, start, open a Chrome app window, stop when it closes
 npm run dev       # Vite dev server with live reload; proxies /api to :8787
 ```
 
+### Project layout
+
+| Path | What's in it |
+|---|---|
+| `server/` | The helper: API, streaming proxy, playlist and guide parsing, PIN, auto-open and auto-stop |
+| `src/` | The player: engine, controls, channel list, panels, icons and styles |
+| `src/public/favicon.png` | Player window icon |
+| `assets/m3umine.ico` | Shortcut icon |
+| `m3umine.cmd`, `Create shortcuts.cmd`, `create-shortcuts.ps1` | Windows launcher and shortcut setup |
+| `test/` | Tests for the helper and the player |
+
 Settings, playlists you uploaded, and favorites are stored in `data/`, which is git-ignored.
+
+## Troubleshooting
+
+- **"Node.js is needed"**: install Node.js 20 or newer from https://nodejs.org, then open m3umine again.
+- **The shortcut still shows the old icon**: Windows caches icons. Run **Create shortcuts.cmd** again. If it still looks old, unpin it and pin it again.
+- **A channel shows "This channel isn't responding"**: it may be offline or blocked outside its home country. Press **Next channel**. It moves to **Didn't play here**.
+- **A playlist won't add**: check the link opens in your browser. If the provider only accepts its own app, set **Referer** and **User-Agent** under **Settings → Advanced**.
+- **Other devices can't connect**: they must be on the same Wi-Fi, and Windows Firewall must allow Node.js on private networks (Windows asks the first time the helper starts).
