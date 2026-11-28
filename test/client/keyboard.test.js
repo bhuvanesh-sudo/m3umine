@@ -52,3 +52,20 @@ test('buttons keep Space/Enter for themselves', () => {
   expect(keyToAction({ key: ' ', target: b }, closed)).toBe(null);
   expect(keyToAction({ key: 'f', target: b }, closed)).toBe('fullscreen');
 });
+
+test('after using the volume slider, letter shortcuts still work; arrows stay with the slider', () => {
+  const slider = document.createElement('input'); slider.type = 'range';
+  expect(keyToAction({ key: 'c', target: slider }, closed)).toBe('toggleDrawer');
+  expect(keyToAction({ key: 'f', target: slider }, closed)).toBe('fullscreen');
+  expect(keyToAction({ key: ' ', target: slider }, closed)).toBe('togglePlay');
+  expect(keyToAction({ key: 'ArrowLeft', target: slider }, closed)).toBe(null);
+  expect(keyToAction({ key: 'ArrowUp', target: slider }, closed)).toBe(null);
+});
+
+test('text fields still keep their keys', () => {
+  for (const type of ['text', 'search', 'url']) {
+    const input = document.createElement('input'); input.type = type;
+    expect(keyToAction({ key: 'c', target: input }, closed)).toBe(null);
+  }
+  expect(keyToAction({ key: 'c', target: document.createElement('textarea') }, closed)).toBe(null);
+});
