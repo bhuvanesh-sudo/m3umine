@@ -2,7 +2,15 @@
 
 A personal live-stream player for your own M3U playlists. It has a quiet monochrome design and hand-drawn icons, and the video fills the whole screen with a channel list that slides in from the side. A small helper runs on your computer. It fetches playlists, guides and streams for the player, so provider links that a normal web page can't load still work.
 
-## Run it
+## Run it (Windows, the easy way)
+
+1. Install Node.js 20 or newer from https://nodejs.org (one time).
+2. Double-click **Create desktop shortcut.cmd** (one time). A **Stream Player** icon appears on your desktop.
+3. Double-click **Stream Player**. The first run installs what it needs (about a minute). The player then opens in its own Chrome window.
+
+Close the player window and everything stops about 10 seconds later. Reloading the page doesn't stop it. Opening Stream Player again while it's already running just opens another window.
+
+## Run it from a terminal
 
 You need Node.js 20 or newer.
 
@@ -14,7 +22,7 @@ npm start
 Open **http://localhost:8787** in Chrome. The first time, paste a playlist link, for example
 `https://iptv-org.github.io/iptv/categories/sports.m3u`.
 
-`npm start` builds the player and starts the helper. Once it's built, `npm run serve` starts the helper alone.
+`npm start` builds the player and starts the helper. It keeps running until you press Ctrl+C. `npm run app` does the same, but opens a Chrome window and stops when you close it (this is what the launcher runs). Once the player is built, `npm run serve` starts the helper alone.
 
 ## On a TV or another device
 
@@ -70,4 +78,3 @@ npm run dev       # Vite dev server with live reload; proxies /api to :8787
 ```
 
 Settings, playlists you uploaded, and favorites are stored in `data/`, which is git-ignored.
-
