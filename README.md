@@ -1,14 +1,14 @@
-# Stream player
+# m3umine
 
 A personal live-stream player for your own M3U playlists. It has a quiet monochrome design and hand-drawn icons, and the video fills the whole screen with a channel list that slides in from the side. A small helper runs on your computer. It fetches playlists, guides and streams for the player, so provider links that a normal web page can't load still work.
 
 ## Run it (Windows, the easy way)
 
 1. Install Node.js 20 or newer from https://nodejs.org (one time).
-2. Double-click **Create desktop shortcut.cmd** (one time). A **Stream Player** icon appears on your desktop.
-3. Double-click **Stream Player**. The first run installs what it needs (about a minute). The player then opens in its own Chrome window.
+2. Double-click **Create shortcuts.cmd** (one time). **m3umine** appears on your desktop and in the Start menu. To pin it, find it in Start, right-click it, and choose **Pin to Start** or **Pin to taskbar**.
+3. Open **m3umine**. The first run installs what it needs (about a minute). The player then opens in its own Chrome window.
 
-Close the player window and everything stops about 10 seconds later. Reloading the page doesn't stop it. Opening Stream Player again while it's already running just opens another window.
+Close the player window and everything stops about 10 seconds later. Reloading the page doesn't stop it. Opening m3umine again while it's already running just opens another window.
 
 ## Run it from a terminal
 
