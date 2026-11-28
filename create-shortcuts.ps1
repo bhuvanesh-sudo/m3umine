@@ -17,3 +17,6 @@ foreach ($dir in $places) {
   $s.Description      = 'Open m3umine'
   $s.Save()
 }
+
+# Make Windows drop its cached copy of the old icon.
+try { & "$env:SystemRoot\System32\ie4uinit.exe" -show } catch { }
