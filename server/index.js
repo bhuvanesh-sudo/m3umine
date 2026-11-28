@@ -9,6 +9,8 @@ import { isLoopback, checkPin, pinCookie, pinPage, pinMatches, presentedPin, cre
 import { createApi, json, readBody } from './api.js';
 import { createGuide } from './guide.js';
 import { fetchUpstream } from './proxy.js';
+import { createPresence } from './presence.js';
+import { openBrowser } from './open-browser.js';
 
 export const UPSTREAM_TIMEOUT_MS = 15000;
 export const PORT = 8787;
@@ -39,7 +41,7 @@ async function serveStatic(req, res, distDir) {
   }
 }
 
-export function createApp({ dataDir = './data', distDir = './dist', upstreamTimeoutMs = UPSTREAM_TIMEOUT_MS, trustLoopback = true, guide = null } = {}) {
+export function createApp({ dataDir = './data', distDir = './dist', upstreamTimeoutMs = UPSTREAM_TIMEOUT_MS, trustLoopback = true, guide = null, presence = null } = {}) {
   const store = createStore(join(dataDir, 'settings.json'));
   const allowlist = createAllowlist();
   const deps = { store, allowlist, dataDir, timeoutMs: upstreamTimeoutMs, guide };
@@ -82,6 +84,7 @@ export function createApp({ dataDir = './data', distDir = './dist', upstreamTime
         if (path.startsWith('/api/')) return json(res, 401, { error: 'PIN required.' });
         res.writeHead(200, { 'content-type': MIME['.html'] }); return res.end(pinPage());
       }
+      if (req.method === 'GET' && path === '/api/alive') return alive(req, res, presence);
       if (path.startsWith('/api/')) return await api.route(req, res);
       return await serveStatic(req, res, distDir);
     } catch (e) {
@@ -107,6 +110,15 @@ function allowedHostnames() {
   return set;
 }
 
+/** Live connection held by each open player window (server-sent events). */
+function alive(req, res, presence) {
+  res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
+  res.write(': connected\n\n');
+  const release = presence ? presence.connect() : () => {};
+  const ping = setInterval(() => res.write(': ping\n\n'), 25000);
+  res.on('close', () => { clearInterval(ping); release(); });
+}
+
 function lanAddress() {
   for (const list of Object.values(networkInterfaces())) {
     for (const a of list || []) if (a.family === 'IPv4' && !a.internal) return a.address;
@@ -114,21 +126,41 @@ function lanAddress() {
   return null;
 }
 
-export async function start({ port = PORT, dataDir = './data', distDir = './dist' } = {}) {
+export async function start({ port = PORT, dataDir = './data', distDir = './dist', open = false, opener = openBrowser,
+  exitWhenClosed = null, quiet = false } = {}) {
+  const log = quiet ? () => {} : (m) => console.log(m);
   const guide = createGuide({
     fetchUpstream: async (url, headers) => { const { res, timer } = await fetchUpstream(url, headers, { timeoutMs: 60000 }); clearTimeout(timer); return res; },
-    log: (m) => console.warn(m),
+    log: (m) => { if (!quiet) console.warn(m); },
   });
-  const app = createApp({ dataDir, distDir, guide });
-  await new Promise((r) => app.server.listen(port, '0.0.0.0', r));
-  const url = `http://localhost:${port}`;
+  const presence = exitWhenClosed ? createPresence(exitWhenClosed) : null;
+  const app = createApp({ dataDir, distDir, guide, presence });
+  try {
+    await new Promise((resolve, reject) => { app.server.once('error', reject); app.server.listen(port, '0.0.0.0', resolve); });
+  } catch (e) {
+    if (e.code !== 'EADDRINUSE') throw e;
+    // Already running (e.g. the launcher was double-clicked twice): just open another window.
+    const url = `http://localhost:${port}`;
+    log(`\n  The player is already running at ${url}\n`);
+    if (open) opener(url);
+    return { alreadyRunning: true, url };
+  }
+  const actualPort = app.server.address().port;
+  const url = `http://localhost:${actualPort}`;
   const ip = lanAddress();
-  const lanUrl = ip ? `http://${ip}:${port}` : null;
+  const lanUrl = ip ? `http://${ip}:${actualPort}` : null;
   const pin = app.store.get().pin;
-  console.log(`\n  Stream player is running\n\n  This computer:  ${url}\n  Other devices:  ${lanUrl ?? '(no network found)'}\n  PIN for other devices: ${pin}\n`);
+  log(`\n  Stream player is running\n\n  This computer:  ${url}\n  Other devices:  ${lanUrl ?? '(no network found)'}\n  PIN for other devices: ${pin}\n`);
+  if (exitWhenClosed) log('  Closing the player window stops the player.\n');
+  if (open) opener(url);
   return { ...app, url, lanUrl, pin };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  start().catch((e) => { console.error(e.message); process.exit(1); });
+  const launched = process.argv.includes('--open');
+  start({
+    open: launched,
+    // Launched from the desktop launcher: stop when the last player window closes.
+    exitWhenClosed: launched ? { graceMs: 10000, firstClientMs: 120000, onIdle: () => { console.log('  Player window closed. Stopping.'); process.exit(0); } } : null,
+  }).catch((e) => { console.error(e.message); process.exit(1); });
 }

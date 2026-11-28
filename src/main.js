@@ -17,6 +17,9 @@ import { showChannelCard } from './ui/channel-card.js';
 import { mountOnboarding } from './ui/onboarding.js';
 import { mountSettings } from './ui/settings.js';
 import { mountEmbed } from './ui/embed-frame.js';
+import { keepAlive } from './alive.js';
+
+keepAlive();
 
 const GUIDE_REFRESH_MS = 5 * 60 * 1000;
 const $ = (id) => document.getElementById(id);

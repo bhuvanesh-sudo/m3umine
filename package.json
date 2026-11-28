@@ -9,7 +9,9 @@
     "test": "vitest run",
     "start": "vite build && node server/index.js",
     "serve": "node server/index.js",
-    "dev": "vite"
+    "dev": "vite",
+    "app": "vite build && node server/index.js --open",
+    "build": "vite build"
   },
   "author": "",
   "license": "ISC",
