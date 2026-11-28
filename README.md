@@ -71,4 +71,3 @@ npm run dev       # Vite dev server with live reload; proxies /api to :8787
 
 Settings, playlists you uploaded, and favorites are stored in `data/`, which is git-ignored.
 
-Design and plan: `docs/superpowers/specs/` and `docs/superpowers/plans/`.
